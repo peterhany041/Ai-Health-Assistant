@@ -1,11 +1,10 @@
 import textwrap
-
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
-from utils.loader import load_model
-from utils.risk import get_risk_level, create_risk_gauge
 from utils.ai_summary import render_ai_summary_section
+from utils.loader import load_model
+from utils.risk import create_risk_gauge, get_risk_level
 from utils.theme import apply_assessment_theme
 
 
@@ -23,68 +22,99 @@ def get_kidney_model():
 # ==================================================
 
 def apply_medical_theme():
-
     st.markdown(
         """
         <style>
-
-        .stApp{
-            background-color:#F8FCFF;
+        /* إخفاء شريط Share والرموز العلوية */
+        header[data-testid="stHeader"] {
+            display: none !important;
         }
 
-        .title{
-            color:#0077B6;
-            font-size:38px;
-            font-weight:bold;
-            text-align:center;
-            margin-bottom:5px;
+        .stApp {
+            background-color: #F8FCFF !important;
         }
 
-        .subtitle{
-            color:#4A4A4A;
-            font-size:16px;
-            text-align:center;
-            margin-bottom:25px;
+        /* إصلاح ألوان أسماء الحقول (Labels) لتظهر باللون الداكن الواضح */
+        label, 
+        label p, 
+        div[data-testid="stWidgetLabel"] p,
+        div[data-baseweb="field"] label {
+            color: #0F172A !important;
+            font-weight: 600 !important;
+            font-size: 0.95rem !important;
         }
 
-        .card{
-            background:#EAF7FF;
-            padding:20px;
-            border-radius:20px;
-            border:1px solid #BDE3F7;
-            margin-bottom:15px;
+        /* إصلاح حقول الإدخال وقوائم الاختيار: خلفية داكنة مناسبة وأرقام/نصوص باللون الأبيض */
+        div[data-baseweb="input"] > div,
+        div[data-baseweb="select"] > div {
+            background-color: #1E293B !important;
+            border: 1px solid #475569 !important;
+            border-radius: 8px !important;
         }
 
-        .card h3{
-            color:#0077B6;
-            margin-top:0px;
+        input, div[role="button"] {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
         }
 
-        .summary-card{
-            background:#F4FBFF;
-            padding:15px;
-            border-radius:16px;
-            border:1px solid #D6EEFB;
-            text-align:center;
-            margin-bottom:10px;
+        /* تعديل أزرار + و - داخل حقول الأرقام لتكون بيضاء وواضحة */
+        button[aria-label="Increase value"], 
+        button[aria-label="Decrease value"] {
+            color: #FFFFFF !important;
         }
 
-        .summary-card h4{
-            color:#0077B6;
-            margin:0px;
-            font-size:14px;
+        .title {
+            color: #0077B6;
+            font-size: 38px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 5px;
         }
 
-        .summary-card p{
-            color:#333;
-            font-size:20px;
-            font-weight:bold;
-            margin:5px 0px 0px 0px;
+        .subtitle {
+            color: #4A4A4A;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 25px;
         }
 
+        .card {
+            background: #EAF7FF;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #BDE3F7;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #0077B6;
+            margin-top: 0px;
+        }
+
+        .summary-card {
+            background: #F4FBFF;
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid #D6EEFB;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h4 {
+            color: #0077B6;
+            margin: 0px;
+            font-size: 14px;
+        }
+
+        .summary-card p {
+            color: #333;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 5px 0px 0px 0px;
+        }
         </style>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
 
 
@@ -93,13 +123,10 @@ def apply_medical_theme():
 # ==================================================
 
 def render_card(title, content):
-
     clean_content = textwrap.dedent(content).strip()
-
     card_html = (
         f'<div class="card"><h3>{title}</h3>{clean_content}</div>'
     )
-
     st.markdown(card_html, unsafe_allow_html=True)
 
 
@@ -108,7 +135,6 @@ def render_card(title, content):
 # ==================================================
 
 def render_health_summary(general_data):
-
     st.subheader("📋 Your Health Summary")
 
     col1, col2, col3, col4 = st.columns(4)
@@ -121,13 +147,10 @@ def render_health_summary(general_data):
     ]
 
     for col, (label, value) in zip((col1, col2, col3, col4), summary_items):
-
         with col:
-
             card_html = (
                 f'<div class="summary-card"><h4>{label}</h4><p>{value}</p></div>'
             )
-
             st.markdown(card_html, unsafe_allow_html=True)
 
     st.write("")
@@ -138,7 +161,6 @@ def render_health_summary(general_data):
 # ==================================================
 
 def kidney_page(general_data):
-
     kidney_model = get_kidney_model()
 
     apply_medical_theme()
@@ -183,15 +205,11 @@ def kidney_page(general_data):
     # ============================
     # TAB 1 - URINE
     # ============================
-
     with tab1:
-
         with st.container(border=True):
-
             col1, col2 = st.columns(2)
 
             with col1:
-
                 specific_gravity = st.selectbox(
                     "Specific Gravity",
                     [1.005, 1.010, 1.015, 1.020, 1.025],
@@ -217,7 +235,6 @@ def kidney_page(general_data):
                 )
 
             with col2:
-
                 pus_cell = st.selectbox(
                     "Pus Cell",
                     ["normal", "abnormal"],
@@ -239,15 +256,11 @@ def kidney_page(general_data):
     # ============================
     # TAB 2 - MEDICAL HISTORY
     # ============================
-
     with tab2:
-
         with st.container(border=True):
-
             col1, col2 = st.columns(2)
 
             with col1:
-
                 hypertension = st.selectbox(
                     "Hypertension",
                     ["yes", "no"],
@@ -261,7 +274,6 @@ def kidney_page(general_data):
                 )
 
             with col2:
-
                 coronary_artery_disease = st.selectbox(
                     "Coronary Artery Disease",
                     ["no", "yes"],
@@ -271,15 +283,11 @@ def kidney_page(general_data):
     # ============================
     # TAB 3 - BLOOD TESTS
     # ============================
-
     with tab3:
-
         with st.container(border=True):
-
             col1, col2 = st.columns(2)
 
             with col1:
-
                 blood_pressure = st.number_input(
                     "Blood Pressure", 50, 200, 80,
                     key="kidney_bp"
@@ -306,7 +314,6 @@ def kidney_page(general_data):
                 )
 
             with col2:
-
                 potassium = st.number_input(
                     "Potassium", 1.0, 50.0, 4.4,
                     key="kidney_potassium"
@@ -335,15 +342,11 @@ def kidney_page(general_data):
     # ============================
     # TAB 4 - CLINICAL SIGNS
     # ============================
-
     with tab4:
-
         with st.container(border=True):
-
             col1, col2 = st.columns(2)
 
             with col1:
-
                 appetite = st.selectbox(
                     "Appetite",
                     ["good", "poor"],
@@ -357,7 +360,6 @@ def kidney_page(general_data):
                 )
 
             with col2:
-
                 anemia = st.selectbox(
                     "Anemia",
                     ["no", "yes"],
@@ -369,7 +371,6 @@ def kidney_page(general_data):
     # ============================
     # PREDICTION
     # ============================
-
     if st.button("🔍 Analyze Kidney Risk", use_container_width=True):
 
         data = pd.DataFrame({
@@ -428,8 +429,6 @@ def kidney_page(general_data):
             "Anemia": anemia,
         }
 
-        # Store everything so it survives reruns triggered by other
-        # widgets on this page.
         st.session_state["kidney_result"] = {
             "probability": probability,
             "prediction": prediction,
@@ -438,7 +437,6 @@ def kidney_page(general_data):
             "patient_data": patient_data,
         }
 
-        # Clear any previously generated summary tied to older inputs
         st.session_state.pop("kidney_ai_summary_en", None)
         st.session_state.pop("kidney_ai_summary_ar", None)
         st.session_state.pop("kidney_ai_summary_lang", None)
@@ -446,7 +444,6 @@ def kidney_page(general_data):
     # ============================
     # DISPLAY RESULT (persists across reruns)
     # ============================
-
     if "kidney_result" in st.session_state:
 
         result = st.session_state["kidney_result"]
@@ -459,23 +456,14 @@ def kidney_page(general_data):
         # -------------------------
         # Final Result Card
         # -------------------------
-
         if "High" in result["risk_level"] or "Moderate" in result["risk_level"]:
 
             render_card(
                 "Final Result",
                 """
                 <div style="text-align:center;">
-
-                <h2 style="color:#dc2626;">
-                🔴 Increased Kidney Disease Risk Detected
-                </h2>
-
-                <p>
-                The AI model detected patterns associated with increased kidney disease risk.
-                Please consult a healthcare professional for further evaluation.
-                </p>
-
+                <h2 style="color:#dc2626;">🔴 Increased Kidney Disease Risk Detected</h2>
+                <p>The AI model detected patterns associated with increased kidney disease risk. Please consult a healthcare professional for further evaluation.</p>
                 </div>
                 """
             )
@@ -484,18 +472,10 @@ def kidney_page(general_data):
 
             render_card(
                 "Final Result",
-                 """
+                """
                 <div style="text-align:center;">
-
-                <h2 style="color:#16a34a;">
-                🟢 Low Kidney Disease Risk Detected
-                </h2>
-
-                <p>
-                The AI model did not detect strong indicators of kidney disease.
-                Continue maintaining a healthy lifestyle and regular medical checkups.
-                </p>
-
+                <h2 style="color:#16a34a;">🟢 Low Kidney Disease Risk Detected</h2>
+                <p>The AI model did not detect strong indicators of kidney disease. Continue maintaining a healthy lifestyle and regular medical checkups.</p>
                 </div>
                 """
             )
@@ -503,9 +483,8 @@ def kidney_page(general_data):
         st.divider()
 
         # -------------------------
-        # AI Summary (styled card + translate + download report)
+        # AI Summary
         # -------------------------
-
         render_ai_summary_section(
             page_key="kidney",
             disease_label="Kidney Disease",
