@@ -1,5 +1,6 @@
 import streamlit as st
 
+# تعريف الأمراض (تأكد من وجودها في ملفك)
 DISEASES = [
     ("Stroke", "🧠", "Assess stroke-related risk factors"),
     ("Diabetes", "🩸", "Review metabolic health indicators"),
@@ -8,9 +9,9 @@ DISEASES = [
     ("Breast_Cancer Disease", "🎗️", "Assess tumour measurement patterns"),
 ]
 
-
 def assessment_page():
-    # إجبار التنسيقات وتوحيد ألوان الحقول والنصوص لتظهر بوضوح تام
+    # --- بداية كود الـ CSS المحسن ---
+    # لقد أضفت قواعد لإجبار النص والأرقام داخل حقول المدخلات على اللون الأبيض
     st.markdown(
         """
         <style>
@@ -29,19 +30,26 @@ def assessment_page():
             font-size: 0.95rem !important;
         }
 
-        /* إصلاح خلفية وألوان حقول الإدخال وقوائم الاختيار */
-        div[data-baseweb="input"] > div, 
-        div[data-baseweb="select"] > div {
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-            border: 1px solid #CBD5E1 !important;
-            border-radius: 8px !important;
+        /* --- تعديل الحقول لتصبح الأرقام والنصوص بيضاء --- */
+        
+        /* 1. تعديل لون النص داخل حقول الإدخال (الرقمية والنصية) */
+        input[data-baseweb="input"] {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important; /* لمتصفحات معينة */
         }
 
-        /* لون النص المدخل والأرقام داخل الحقول */
-        input {
-            color: #0F172A !important;
-            -webkit-text-fill-color: #0F172A !important;
+        /* 2. تعديل لون النص داخل حقول قوائم الاختيار (Selectbox) */
+        div[data-baseweb="select"] > div[role="button"] {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important; /* لمتصفحات معينة */
+        }
+        
+        /* 3. تعديل شكل حقول الإدخال لتصبح داكنة مع الأرقام البيضاء */
+        div[data-baseweb="input"] > div, 
+        div[data-baseweb="select"] > div {
+            background-color: #1E293B !important; /* خلفية داكنة مناسبة */
+            border: 1px solid #475569 !important; /* حدود داكنة */
+            border-radius: 8px !important;
         }
 
         /* تحسين شكل بطاقة الـ BMI */
@@ -71,6 +79,7 @@ def assessment_page():
         """,
         unsafe_allow_html=True,
     )
+    # --- نهاية كود الـ CSS المحسن ---
 
     # الهيدر والبادج الأول
     st.markdown(
@@ -129,6 +138,10 @@ def assessment_page():
             "Your BMI is calculated from the height and weight entered above and is used only as one of several screening indicators."
         )
 
+    # حفظ البيانات في session_state (تحتاج لتعريفها في بداية ملفك الرئيسي)
+    if 'general_data' not in st.session_state:
+        st.session_state.general_data = {}
+        
     st.session_state.general_data = {
         "age": age,
         "gender": gender,
@@ -163,6 +176,18 @@ def assessment_page():
                 if st.button(
                     "Continue", key=f"choose_{name}", use_container_width=True
                 ):
+                    if 'selected_disease' not in st.session_state:
+                        st.session_state.selected_disease = ""
+                    if 'page' not in st.session_state:
+                        st.session_state.page = "home"
+                        
                     st.session_state.selected_disease = name
                     st.session_state.page = "disease"
                     st.rerun()
+
+# استدعاء الدالة للتجربة (في ملفك الرئيسي، ستقوم باستدعاء الدالة فقط)
+if __name__ == "__main__":
+    # تهيئة الـ session state للتجربة
+    if 'page' not in st.session_state:
+        st.session_state.page = 'assessment'
+    assessment_page()
