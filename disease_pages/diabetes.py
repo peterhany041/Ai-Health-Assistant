@@ -1,11 +1,10 @@
 import textwrap
-
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
-from utils.loader import load_model
-from utils.risk import get_risk_level, create_risk_gauge
 from utils.ai_summary import render_ai_summary_section
+from utils.loader import load_model
+from utils.risk import create_risk_gauge, get_risk_level
 from utils.theme import apply_assessment_theme
 
 
@@ -19,68 +18,99 @@ def get_diabetes_model():
 # ==================================================
 
 def apply_medical_theme():
-
     st.markdown(
         """
         <style>
-
-        .stApp{
-            background-color:#F8FCFF;
+        /* إخفاء شريط Share والرموز العلوية */
+        header[data-testid="stHeader"] {
+            display: none !important;
         }
 
-        .title{
-            color:#0077B6;
-            font-size:38px;
-            font-weight:bold;
-            text-align:center;
-            margin-bottom:5px;
+        .stApp {
+            background-color: #F8FCFF !important;
         }
 
-        .subtitle{
-            color:#4A4A4A;
-            font-size:16px;
-            text-align:center;
-            margin-bottom:25px;
+        /* إصلاح ألوان أسماء الحقول (Labels) لتظهر باللون الداكن الواضح */
+        label, 
+        label p, 
+        div[data-testid="stWidgetLabel"] p,
+        div[data-baseweb="field"] label {
+            color: #0F172A !important;
+            font-weight: 600 !important;
+            font-size: 0.95rem !important;
         }
 
-        .card{
-            background:#EAF7FF;
-            padding:20px;
-            border-radius:20px;
-            border:1px solid #BDE3F7;
-            margin-bottom:15px;
+        /* إصلاح حقول الإدخال وقوائم الاختيار: خلفية داكنة مناسبة وأرقام/نصوص باللون الأبيض */
+        div[data-baseweb="input"] > div,
+        div[data-baseweb="select"] > div {
+            background-color: #1E293B !important;
+            border: 1px solid #475569 !important;
+            border-radius: 8px !important;
         }
 
-        .card h3{
-            color:#0077B6;
-            margin-top:0px;
+        input, div[role="button"] {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
         }
 
-        .summary-card{
-            background:#F4FBFF;
-            padding:15px;
-            border-radius:16px;
-            border:1px solid #D6EEFB;
-            text-align:center;
-            margin-bottom:10px;
+        /* تعديل أزرار + و - داخل حقول الأرقام لتكون بيضاء وواضحة */
+        button[aria-label="Increase value"], 
+        button[aria-label="Decrease value"] {
+            color: #FFFFFF !important;
         }
 
-        .summary-card h4{
-            color:#0077B6;
-            margin:0px;
-            font-size:14px;
+        .title {
+            color: #0077B6;
+            font-size: 38px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 5px;
         }
 
-        .summary-card p{
-            color:#333;
-            font-size:20px;
-            font-weight:bold;
-            margin:5px 0px 0px 0px;
+        .subtitle {
+            color: #4A4A4A;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 25px;
         }
 
+        .card {
+            background: #EAF7FF;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #BDE3F7;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #0077B6;
+            margin-top: 0px;
+        }
+
+        .summary-card {
+            background: #F4FBFF;
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid #D6EEFB;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h4 {
+            color: #0077B6;
+            margin: 0px;
+            font-size: 14px;
+        }
+
+        .summary-card p {
+            color: #333;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 5px 0px 0px 0px;
+        }
         </style>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
 
 
@@ -89,13 +119,10 @@ def apply_medical_theme():
 # ==================================================
 
 def render_card(title, content):
-
     clean_content = textwrap.dedent(content).strip()
-
     card_html = (
         f'<div class="card"><h3>{title}</h3>{clean_content}</div>'
     )
-
     st.markdown(card_html, unsafe_allow_html=True)
 
 
@@ -104,7 +131,6 @@ def render_card(title, content):
 # ==================================================
 
 def render_health_summary(general_data):
-
     st.subheader("📋 Your Health Summary")
 
     col1, col2, col3, col4 = st.columns(4)
@@ -117,13 +143,10 @@ def render_health_summary(general_data):
     ]
 
     for col, (label, value) in zip((col1, col2, col3, col4), summary_items):
-
         with col:
-
             card_html = (
                 f'<div class="summary-card"><h4>{label}</h4><p>{value}</p></div>'
             )
-
             st.markdown(card_html, unsafe_allow_html=True)
 
     st.write("")
@@ -134,7 +157,6 @@ def render_health_summary(general_data):
 # ==================================================
 
 def diabetes_page(general_data):
-
     diabetes_model = get_diabetes_model()
 
     apply_medical_theme()
@@ -168,13 +190,10 @@ def diabetes_page(general_data):
     ])
 
     with tab1:
-
         with st.container(border=True):
-
             col1, col2 = st.columns(2)
 
             with col1:
-
                 gender = st.selectbox(
                     "Gender",
                     ["Male", "Female", "Other"],
@@ -194,7 +213,6 @@ def diabetes_page(general_data):
                 )
 
             with col2:
-
                 income_level = st.selectbox(
                     "Income Level",
                     ["Low", "Lower-Middle", "Middle", "Upper-Middle", "High"],
@@ -214,13 +232,10 @@ def diabetes_page(general_data):
                 )
 
     with tab2:
-
         with st.container(border=True):
-
             col1, col2 = st.columns(2)
 
             with col1:
-
                 physical_activity_minutes_per_week = st.number_input(
                     "Physical Activity (minutes/week)",
                     0, 1000, 150,
@@ -234,7 +249,6 @@ def diabetes_page(general_data):
                 )
 
             with col2:
-
                 sleep_hours_per_day = st.number_input(
                     "Sleep Hours per Day",
                     0.0, 24.0, 7.0, step=0.5,
@@ -254,13 +268,10 @@ def diabetes_page(general_data):
                 )
 
     with tab3:
-
         with st.container(border=True):
-
             col1, col2 = st.columns(2)
 
             with col1:
-
                 family_history_diabetes = st.selectbox(
                     "Family History of Diabetes",
                     [0, 1],
@@ -276,7 +287,6 @@ def diabetes_page(general_data):
                 )
 
             with col2:
-
                 cardiovascular_history = st.selectbox(
                     "History of Cardiovascular Disease",
                     [0, 1],
@@ -285,13 +295,10 @@ def diabetes_page(general_data):
                 )
 
     with tab4:
-
         with st.container(border=True):
-
             col1, col2 = st.columns(2)
 
             with col1:
-
                 waist_to_hip_ratio = st.number_input(
                     "Waist-to-Hip Ratio",
                     0.5, 1.5, 0.85, step=0.01,
@@ -305,7 +312,6 @@ def diabetes_page(general_data):
                 )
 
             with col2:
-
                 diastolic_bp = st.number_input(
                     "Diastolic Blood Pressure (mmHg)",
                     40, 150, 80,
@@ -319,13 +325,10 @@ def diabetes_page(general_data):
                 )
 
     with tab5:
-
         with st.container(border=True):
-
             col1, col2 = st.columns(2)
 
             with col1:
-
                 cholesterol_total = st.number_input(
                     "Total Cholesterol (mg/dL)",
                     100, 400, 180,
@@ -351,7 +354,6 @@ def diabetes_page(general_data):
                 )
 
             with col2:
-
                 glucose_fasting = st.number_input(
                     "Fasting Glucose (mg/dL)",
                     50, 400, 95,
@@ -435,8 +437,6 @@ def diabetes_page(general_data):
             "Cardiovascular History": "Yes" if cardiovascular_history == 1 else "No",
         }
 
-        # Store everything so it survives reruns triggered by other
-        # widgets on this page.
         st.session_state["diabetes_result"] = {
             "probability": probability,
             "risk_level": risk_level,
@@ -445,7 +445,6 @@ def diabetes_page(general_data):
             "patient_data": patient_data,
         }
 
-        # Clear any previously generated summary tied to older inputs
         st.session_state.pop("diabetes_ai_summary_en", None)
         st.session_state.pop("diabetes_ai_summary_ar", None)
         st.session_state.pop("diabetes_ai_summary_lang", None)
@@ -473,20 +472,11 @@ def diabetes_page(general_data):
                 "Final Result",
                 """
                 <div style="text-align:center;">
-
-                <h2 style="color:#dc2626;">
-                🔴 Increased Diabetes Risk Detected
-                </h2>
-
-                <p>
-                The model detected patterns associated with increased diabetes risk.
-                Please consult a healthcare professional for further evaluation.
-                </p>
-
+                <h2 style="color:#dc2626;">🔴 Increased Diabetes Risk Detected</h2>
+                <p>The model detected patterns associated with increased diabetes risk. Please consult a healthcare professional for further evaluation.</p>
                 </div>
                 """
             )
-
 
         else:
 
@@ -494,25 +484,16 @@ def diabetes_page(general_data):
                 "Final Result",
                 """
                 <div style="text-align:center;">
-
-                <h2 style="color:#16a34a;">
-                🟢 No Significant Diabetes Risk Detected
-                </h2>
-
-                <p>
-                No strong diabetes-related patterns were detected.
-                </p>
-
+                <h2 style="color:#16a34a;">🟢 No Significant Diabetes Risk Detected</h2>
+                <p>No strong diabetes-related patterns were detected.</p>
                 </div>
                 """
             )
 
-
         st.divider()
 
-
         # -------------------------
-        # AI Summary (styled card + translate + download report)
+        # AI Summary
         # -------------------------
 
         render_ai_summary_section(
