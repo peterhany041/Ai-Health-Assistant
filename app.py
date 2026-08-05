@@ -24,13 +24,32 @@ def apply_global_theme():
         <style>
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 
-        /* إخفاء الشريط العلوي بالكامل وزر Share والمنيو */
-        header[data-testid="stHeader"] {
-            display: none !important;
+        /* ================================================== */
+        /* تعديل ألوان الشريط العلوي (Share + الثلاث نقاط والأيقونات) */
+        /* ================================================== */
+        
+        /* 1. تغيير لون كلمة Share */
+        [data-testid="stHeader"] a, 
+        [data-testid="stHeader"] button span,
+        [data-testid="stToolbar"] a {
+            color: #087E8B !important; /* يمكنك تغيير اللون هنا */
+            font-weight: 600 !important;
         }
-        [data-testid="stToolbar"] {
-            display: none !important;
+
+        /* 2. تغيير لون الأيقونات والنقاط الثلاث (Menu) */
+        [data-testid="stHeader"] svg,
+        [data-testid="stToolbar"] svg {
+            fill: #087E8B !important;
+            color: #087E8B !important;
         }
+
+        /* 3. تغيير اللون عند الوقوف بالماوس (Hover) */
+        [data-testid="stHeader"] a:hover,
+        [data-testid="stHeader"] button:hover span {
+            color: #045C66 !important;
+        }
+
+        /* ================================================== */
 
         :root { --ink:#102A43; --muted:#627D98; --brand:#087E8B; --brand-dark:#045C66;
                 --soft:#F4FAFA; --line:#DCEBED; --surface:#FFFFFF; }
