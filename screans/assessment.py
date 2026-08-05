@@ -10,13 +10,49 @@ DISEASES = [
 
 
 def assessment_page():
-    # إضافة تنسيقات CSS محسّنة ومنفصلة
+    # إجبار التنسيقات وتوحيد ألوان الحقول والنصوص لتظهر بوضوح تام
     st.markdown(
         """
         <style>
-        .page-head { padding: 8px 0 20px; }
-        .page-head h1 { font-size: 2.2rem; margin: 0 0 6px 0; }
-        .page-head p { color: #627D98; margin: 0; font-size: 1rem; }
+        /* إجبار خلفية الصفحة لتكون فاتحة */
+        .stApp {
+            background-color: #F8FAFC !important;
+        }
+
+        /* إصلاح ألوان عناوين الحقول (Labels) لتكون داكنة وواضحة جداً */
+        label, 
+        label p, 
+        div[data-testid="stWidgetLabel"] p,
+        div[data-baseweb="field"] label {
+            color: #0F172A !important;
+            font-weight: 600 !important;
+            font-size: 0.95rem !important;
+        }
+
+        /* إصلاح خلفية وألوان حقول الإدخال وقوائم الاختيار */
+        div[data-baseweb="input"] > div, 
+        div[data-baseweb="select"] > div {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 8px !important;
+        }
+
+        /* لون النص المدخل والأرقام داخل الحقول */
+        input {
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A !important;
+        }
+
+        /* تحسين شكل بطاقة الـ BMI */
+        div[data-testid="stMetricValue"] {
+            color: #0F172A !important;
+        }
+
+        /* تنسيقات الهيدر والشارات */
+        .page-head { padding: 8px 0 16px; }
+        .page-head h1 { font-size: 2.2rem; margin: 0 0 6px 0; color: #0F172A; }
+        .page-head p { color: #475569; margin: 0; font-size: 1rem; }
         
         .step-badge {
             display: inline-block;
@@ -36,7 +72,7 @@ def assessment_page():
         unsafe_allow_html=True,
     )
 
-    # الهيدر الخاص بالخطوة الأولى
+    # الهيدر والبادج الأول
     st.markdown(
         """
         <div class="page-head">
@@ -52,7 +88,7 @@ def assessment_page():
         st.session_state.page = "home"
         st.rerun()
 
-    # نموذج ادخال البيانات العامة
+    # نموذج البيانات العامة
     with st.container(border=True):
         st.subheader("General health information")
         st.caption("This profile is reused in the selected assessment.")
@@ -83,7 +119,7 @@ def assessment_page():
             help="A close family member with a relevant long-term condition.",
         )
 
-    # حساب مؤشر كتلة الجسم (BMI)
+    # حساب الـ BMI
     bmi = weight / ((height / 100) ** 2)
     bmi_col, guidance_col = st.columns([1, 2])
     with bmi_col:
@@ -102,7 +138,7 @@ def assessment_page():
         "family_history": family_history,
     }
 
-    # الجزء الخاص بالخطوة الثانية واختيار المرض
+    # الخطوة الثانية: اختيار النموذج
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown(
         '<div class="step-badge">STEP 2 OF 2 · CHOOSE A MODEL</div>',
@@ -111,7 +147,7 @@ def assessment_page():
     st.subheader("What would you like to assess?")
     st.caption("Select one assessment to continue to its detailed health questions.")
 
-    # عرض الخيارات في شبكة متناسقة باستخدام st.container(border=True)
+    # عرض الخيارات في كروت أنيقة
     cols = st.columns(3)
     for index, (name, icon, description) in enumerate(DISEASES):
         with cols[index % 3]:
