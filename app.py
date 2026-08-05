@@ -24,6 +24,14 @@ def apply_global_theme():
         <style>
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 
+        /* إخفاء الشريط العلوي بالكامل وزر Share والمنيو */
+        header[data-testid="stHeader"] {
+            display: none !important;
+        }
+        [data-testid="stToolbar"] {
+            display: none !important;
+        }
+
         :root { --ink:#102A43; --muted:#627D98; --brand:#087E8B; --brand-dark:#045C66;
                 --soft:#F4FAFA; --line:#DCEBED; --surface:#FFFFFF; }
         html, body, [class*="css"] { font-family:'DM Sans', sans-serif; }
