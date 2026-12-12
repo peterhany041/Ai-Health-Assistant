@@ -137,7 +137,16 @@ def _call_openrouter(prompt):
         content = response.choices[0].message.content
         return content.strip() if content else None
 
-    except Exception:
+    except Exception as exc:
+        # Log safe diagnostics only; never include the API key or prompt.
+        status_code = getattr(exc, "status_code", None)
+        error_code = getattr(exc, "code", None)
+        logger.error(
+            "OpenRouter request failed: type=%s status=%s code=%s",
+            type(exc).__name__,
+            status_code,
+            error_code,
+        )
         return None
 
 
