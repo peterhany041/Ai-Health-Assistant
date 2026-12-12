@@ -1,5 +1,8 @@
+import logging
 import os
 import re
+
+logger = logging.getLogger(__name__)
 
 import streamlit as st
 from dotenv import load_dotenv
