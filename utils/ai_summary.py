@@ -39,7 +39,7 @@ client = (
     else None
 )
 
-MODEL_NAME = "nvidia/nemotron-nano-9b-v2:free"
+MODEL_NAME = "openrouter/free"
 
 # Small, CPU-friendly local model used only as a fallback if
 # OpenRouter is unreachable (no key, network issue, rate limit, etc.)
