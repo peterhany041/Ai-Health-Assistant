@@ -17,7 +17,19 @@ except ImportError:
 
 load_dotenv()
 
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+def _get_openrouter_api_key():
+    """Read the key from Streamlit Cloud secrets or a local environment."""
+    key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if key:
+        return key
+    try:
+        return str(st.secrets.get("OPENROUTER_API_KEY", "")).strip()
+    except Exception:
+        # Streamlit raises when no secrets file/config is present.
+        return ""
+
+
+OPENROUTER_API_KEY = _get_openrouter_api_key()
 client = (
     OpenAI(
         api_key=OPENROUTER_API_KEY,
