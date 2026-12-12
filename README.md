@@ -164,3 +164,14 @@ The application provides:
 ---
 
 # 📂 Project Structure
+
+
+## Configure AI health summaries
+
+Personalized summaries use OpenRouter. Set `OPENROUTER_API_KEY` in the app's environment before launching it. For Streamlit Community Cloud, add the key under **App settings → Secrets**:
+
+```toml
+OPENROUTER_API_KEY = "your-openrouter-api-key"
+```
+
+Never commit a real API key to the repository. If the key is missing or the OpenRouter request fails, the app tries its optional local model and then displays a generic fallback. The local model requires `transformers` and `torch`; failures from both providers are written to the app logs.

@@ -14,12 +14,13 @@ except ImportError:
 
 load_dotenv()
 
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 client = (
     OpenAI(
-        api_key=os.getenv("OPENROUTER_API_KEY"),
+        api_key=OPENROUTER_API_KEY,
         base_url="https://openrouter.ai/api/v1"
     )
-    if OpenAI and os.getenv("OPENROUTER_API_KEY")
+    if OpenAI and OPENROUTER_API_KEY
     else None
 )
 
@@ -99,7 +100,14 @@ Formatting requirements — follow these exactly:
 # ==================================================
 
 def _call_openrouter(prompt):
+    if OpenAI is None:
+        logger.error("OpenRouter summary unavailable: the 'openai' package is not installed.")
+        return None
+    if not OPENROUTER_API_KEY:
+        logger.error("OpenRouter summary unavailable: OPENROUTER_API_KEY is not configured.")
+        return None
     if client is None:
+        logger.error("OpenRouter summary unavailable: client initialization failed.")
         return None
 
     try:
